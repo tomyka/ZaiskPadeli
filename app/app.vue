@@ -44,8 +44,23 @@
     <footer class="shrink-0 border-t border-court-line bg-white/60 py-5">
       <div class="mx-auto flex max-w-3xl flex-col items-center justify-between gap-2 px-4 text-xs text-gray-600 sm:flex-row sm:px-6 lg:max-w-[100rem] lg:px-8">
         <span>© {{ new Date().getFullYear() }} Žaisk Padelį</span>
+        <nav aria-label="Informacija" class="flex items-center">
+          <a href="/apie" class="inline-flex min-h-[44px] items-center px-2 hover:text-ink hover:underline">Apie ir kontaktai</a>
+          <a href="/privatumas" class="inline-flex min-h-[44px] items-center px-2 hover:text-ink hover:underline">Privatumas</a>
+          <button type="button" class="inline-flex min-h-[44px] items-center px-2 hover:text-ink hover:underline" @click="openCookieSettings">Slapukų nustatymai</button>
+        </nav>
         <span>Duomenys atnaujinami kas 5 min · Kainos nurodytos už visą žaidimo laiką</span>
       </div>
     </footer>
   </div>
 </template>
+
+<script setup lang="ts">
+// Reopens Google's consent message (AdSense "Privacy & messaging"); does nothing until it is enabled there
+function openCookieSettings() {
+  const w = window as any
+  w.googlefc = w.googlefc || {}
+  w.googlefc.callbackQueue = w.googlefc.callbackQueue || []
+  w.googlefc.callbackQueue.push({ CONSENT_DATA_READY: () => w.googlefc.showRevocationMessage?.() })
+}
+</script>
