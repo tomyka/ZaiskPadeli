@@ -1,4 +1,6 @@
 <template>
+  <div>
+  <h1 class="sr-only">Laisvos padelio aikštelės visoje Lietuvoje</h1>
   <div class="mx-auto max-w-3xl px-4 pb-10 pt-4 sm:px-6 sm:pt-6 lg:flex lg:max-w-[100rem] lg:items-start lg:gap-6 lg:px-8">
 
     <!-- ═══ CONTROLS: stacked rows on phones, a sticky sidebar on desktop ═══ -->
@@ -219,15 +221,8 @@
           </ul>
         </section>
 
-        <!-- Ad unit — shown after users have seen the value -->
-        <div class="mt-6 flex justify-center">
-          <ins class="adsbygoogle"
-            style="display:block"
-            data-ad-client="ca-pub-7290396604686794"
-            data-ad-slot="auto"
-            data-ad-format="auto"
-            data-full-width-responsive="true"></ins>
-        </div>
+        <!-- Ad: only below real bookable results, never on empty, loading or error screens (#53) -->
+        <AdUnit v-if="view.bookableCount" />
 
         <!-- Data freshness indicator -->
         <p v-if="data" class="mt-6 text-center text-[11px] text-gray-600">
@@ -272,6 +267,10 @@
       </div>
     </BottomSheet>
   </div>
+
+  <!-- What the site is and how it works: server-rendered text for people and crawlers alike (#53) -->
+  <HomeAbout />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -292,11 +291,6 @@ let tickTimer: ReturnType<typeof setInterval> | undefined
 
 onMounted(() => {
   tickTimer = setInterval(() => { nowTick.value = Date.now() }, 60_000)
-  // Initialize AdSense ad units after mount
-  try {
-    const w = window as any
-    ;(w.adsbygoogle = w.adsbygoogle || []).push({})
-  } catch {}
 })
 onBeforeUnmount(() => clearInterval(tickTimer))
 
@@ -474,5 +468,8 @@ function detectCounty() {
   )
 }
 
-useHead({ title: 'Žaisk Padelį — Laisvos aikštelės' })
+useHead({ title: 'Žaisk Padelį — Laisvos padelio aikštelės visoje Lietuvoje' })
+useSeoMeta({
+  description: 'Visų Lietuvos padelio klubų laisvi laikai vienoje vietoje: Vilnius, Kaunas, Klaipėda ir kiti miestai. Duomenys atnaujinami kas 5 min.',
+})
 </script>

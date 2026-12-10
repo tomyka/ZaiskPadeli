@@ -1,4 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+const ADSENSE_CLIENT = 'ca-pub-7290396604686794'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
@@ -8,8 +10,19 @@ export default defineNuxtConfig({
     '@vite-pwa/nuxt',
   ],
 
+  runtimeConfig: {
+    public: {
+      /** Canonical origin: canonical links and the sitemap */
+      siteUrl: 'https://zaiskpadeli.lt',
+      adsenseClient: ADSENSE_CLIENT,
+      /** Numeric id of a manual AdSense unit (NUXT_PUBLIC_ADSENSE_SLOT); empty = Auto ads only (#53) */
+      adsenseSlot: '',
+    },
+  },
+
   app: {
     head: {
+      htmlAttrs: { lang: 'lt' },
       title: 'Žaisk Padelį',
       meta: [
         { name: 'description', content: 'Visos Lietuvos padelio aikštelių užimtumas vienoje vietoje' },
@@ -28,7 +41,7 @@ export default defineNuxtConfig({
       ],
       script: [
         {
-          src: 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7290396604686794',
+          src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`,
           async: true,
           crossorigin: 'anonymous',
         },
