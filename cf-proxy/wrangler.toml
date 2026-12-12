@@ -12,8 +12,11 @@ region = "gcp:europe-central2"
 # Pre-warm the app's availability cache (today + 2 days) every 5 minutes, matching
 # the cache's 5-minute freshness window. Replaces the GitHub Actions schedule, which
 # stopped firing reliably (#22).
+# Daytime only, 08:00-22:00 Lithuanian time, to stay within Vercel's free function limits.
+# Cron hours are UTC: 5-20 covers that window in both winter (UTC+2) and summer (UTC+3);
+# `scheduled` in src/worker.ts skips runs outside the exact window (server/utils/scrape-hours.ts).
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["*/5 5-20 * * *"]
 
 [vars]
 APP_URL = "https://zaiskpadeli.lt"

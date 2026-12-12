@@ -21,7 +21,7 @@ server/
   api/
     availability.get.ts      # GET /api/availability?date=YYYY-MM-DD — main data endpoint
     stats.get.ts             # GET /api/stats
-    cron/scrape.get.ts       # GET /api/cron/scrape — pre-warms cache (called every 5 min by the cf-proxy Worker's cron trigger)
+    cron/scrape.get.ts       # GET /api/cron/scrape — pre-warms cache (called every 5 min, 08:00-22:00 LT, by the cf-proxy Worker's cron trigger)
   middleware/
     analytics.ts             # request logging
     rate-limit.ts            # 20 req/IP/min for /api/*
@@ -51,7 +51,7 @@ app/utils/
 
 ### Request flow
 
-`index.vue` fetches `/api/availability?date=YYYY-MM-DD` → the availability store (`server/utils/availability-store.ts`, `useAvailabilityStore().get(date)`) serves stored data under 5 min old, otherwise `refresh(date)` runs `scrapeAllVenues()` (one shared scrape per date per instance) and stores the result. The cf-proxy Worker's cron trigger hits `/api/cron/scrape` every 5 minutes to pre-warm the cache for today and the next 2 days. Every refresh goes through the store: a venue whose scrape fails keeps its last good courts while they are under 60 min old (judged by the venue's own `lastUpdated`).
+`index.vue` fetches `/api/availability?date=YYYY-MM-DD` → the availability store (`server/utils/availability-store.ts`, `useAvailabilityStore().get(date)`) serves stored data under 5 min old, otherwise `refresh(date)` runs `scrapeAllVenues()` (one shared scrape per date per instance) and stores the result. The cf-proxy Worker's cron trigger hits `/api/cron/scrape` every 5 minutes from 08:00 to 22:00 Lithuanian time to pre-warm the cache for today and the next 2 days (`server/utils/scrape-hours.ts`; skipped at night to stay within Vercel's free function limits, when visitors' own requests refresh the cache on demand). Every refresh goes through the store: a venue whose scrape fails keeps its last good courts while they are under 60 min old (judged by the venue's own `lastUpdated`).
 
 ### Cache
 
@@ -162,4 +162,4 @@ Refs: `location` (a `Location` from `app/utils/location.ts`: county + optional m
 npx vercel --prod --yes
 ```
 
-The cron job (`CRON_SECRET` env var) is called every 5 minutes by the cf-proxy Worker's cron trigger (`cf-proxy/wrangler.toml`, `scheduled` in `cf-proxy/src/worker.ts`; the Worker needs `CRON_SECRET` as a secret too) and logs failed/carried-over venues (`wrangler tail`). Deploying the Worker (`cd cf-proxy && npx wrangler deploy`) installs the schedule; it needs `npx wrangler secret put CRON_SECRET` once, with the same value as the app's `CRON_SECRET` on Vercel, and `APP_URL` in `wrangler.toml` must point at production. `.github/workflows/scrape-cron.yml` is a manual-only fallback that annotates the run with failing venues — no Vercel Cron configuration needed.
+The cron job (`CRON_SECRET` env var) is called every 5 minutes, 08:00-22:00 Lithuanian time, by the cf-proxy Worker's cron trigger (`cf-proxy/wrangler.toml`, `scheduled` in `cf-proxy/src/worker.ts`; the Worker needs `CRON_SECRET` as a secret too) and logs failed/carried-over venues (`wrangler tail`). Deploying the Worker (`cd cf-proxy && npx wrangler deploy`) installs the schedule; it needs `npx wrangler secret put CRON_SECRET` once, with the same value as the app's `CRON_SECRET` on Vercel, and `APP_URL` in `wrangler.toml` must point at production. `.github/workflows/scrape-cron.yml` is a manual-only fallback that annotates the run with failing venues — no Vercel Cron configuration needed.

@@ -15,11 +15,12 @@
  *   4xx/5xx { error }
  *
  * The Worker also owns the cache pre-warm schedule: its cron trigger (wrangler.toml)
- * calls the app's /api/cron/scrape — see `scheduled` below.
+ * calls the app's /api/cron/scrape every 5 minutes, 08:00-22:00 Lithuanian time — see `scheduled` below.
  */
 
 import { isProtectedSiteId, protectedSite } from '../../server/utils/protected-sites'
 import type { ScrapeReport } from '../../server/utils/types'
+import { isScrapeHours } from '../../server/utils/scrape-hours'
 
 interface Env {
   PROXY_TOKEN: string
@@ -113,7 +114,10 @@ export default {
     }
   },
 
-  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+  async scheduled(controller: ScheduledController, env: Env): Promise<void> {
+    // Daytime only (08:00-22:00 Lithuanian time) to stay within Vercel's free function limits;
+    // the cron's UTC hours cover both winter and summer time, this check is the exact window
+    if (!isScrapeHours(new Date(controller.scheduledTime))) return
     await triggerScrape(env)
   },
 }

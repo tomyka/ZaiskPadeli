@@ -4,7 +4,7 @@ import { hasNoCourtData, type ScrapeReport } from '../../utils/types'
 
 /**
  * Cron endpoint: pre-scrapes today + the next 2 days and stores them in KV.
- * Called every 5 minutes by the cf-proxy Worker's cron trigger (cf-proxy/src/worker.ts);
+ * Called every 5 minutes, 08:00-22:00 Lithuanian time, by the cf-proxy Worker's cron trigger (cf-proxy/src/worker.ts);
  * the GitHub Actions workflow (.github/workflows/scrape-cron.yml) is a manual fallback.
  * Protected by CRON_SECRET to prevent external abuse.
  *
